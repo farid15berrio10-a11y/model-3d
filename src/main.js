@@ -127,10 +127,12 @@ const explodables = [];   // {obj, base, dir}
 const casingMeshes = [];  // para el modo rayos X
 const ejeMeshes = [];
 const acopleMeshes = [];
+const baseSegmentMeshes = []; // segmentos de bancada por activo (pestañas)
 const rotatingAssemblies = []; // wrappers que giran sobre el eje X
 
-function makeAssembly(dir, atCenterline = false) {
+function makeAssembly(dir, atCenterline = false, assetMode = 'pump') {
   const g = new THREE.Group();
+  g.userData.assetMode = assetMode; // 'pump' | 'motor' | 'both' — controla la visibilidad por pestaña
   g.position.set(0, atCenterline ? CY : 0, 0);
   explodables.push({ obj: g, base: g.position.clone(), dir: new THREE.Vector3(...dir) });
   pumpGroup.add(g);
@@ -209,7 +211,7 @@ const dischargeGroup = makeAssembly([0, 1.0, 0]);
   addMesh(dischargeGroup, cylY(0.55, 0.42, 0.55), MAT.blue, -1.45, 2.55, 0, 'descarga'); // cono transición
   addMesh(dischargeGroup, cylY(0.38, 0.38, 0.7), MAT.blue, -1.45, 3.05, 0, 'descarga');
   addMesh(dischargeGroup, cylY(0.6, 0.6, 0.12), MAT.steelDark, -1.45, 3.45, 0, 'descarga');
-  boltCircleY(dischargeGroup, -1.45, 0, 3.55, 0.48, 8, MAT.steel, 'descarga');
+  boltCircleY(dischargeGroup, -1.45, 0, 3.55, 0.48, 4, MAT.steel, 'descarga'); // DN50 PN16: 4 pernos (ref. EN 1092)
   const spool = addMesh(dischargeGroup, cylY(0.36, 0.36, 0.95, 36, true), MAT.glass, -1.45, 3.95, 0, 'descarga');
   spool.castShadow = false;
   addMesh(dischargeGroup, cylY(0.58, 0.58, 0.12), MAT.steelDark, -1.45, 4.48, 0, 'descarga');
@@ -272,7 +274,7 @@ const bearingGroup = makeAssembly([0.8, 0, 0]);
 }
 
 /* ================= EJE INTERMEDIO + ACOPLE (rotan) ================= */
-const couplingAssembly = makeAssembly([1.35, 0, 0], true);
+const couplingAssembly = makeAssembly([1.35, 0, 0], true, 'both');
 const couplingRot = new THREE.Group();
 couplingAssembly.add(couplingRot);
 rotatingAssemblies.push(couplingRot);
@@ -301,7 +303,7 @@ const guardGroup = makeAssembly([0, 0.85, 0]);
 }
 
 /* ================= MOTOR ================= */
-const motorGroup = makeAssembly([2.0, 0, 0]);
+const motorGroup = makeAssembly([2.0, 0, 0], false, 'motor');
 {
   addMesh(motorGroup, cylX(0.92, 0.92, 2.15, 48), MAT.blue, 2.55, CY, 0, 'motor');
   addMesh(motorGroup, cylX(0.78, 0.88, 0.35, 40), MAT.blueDark, 1.32, CY, 0, 'motor'); // tapa delantera
@@ -339,12 +341,13 @@ const motorGroup = makeAssembly([2.0, 0, 0]);
 }
 
 /* ================= VENTILADOR + CUBIERTA (rotan / explotan) ================= */
-const fanAssembly = makeAssembly([2.0, 0, 0], true); // se mueve con el motor
+const fanAssembly = makeAssembly([2.0, 0, 0], true, 'motor'); // se mueve con el motor
 const fanRot = new THREE.Group();
 fanAssembly.add(fanRot);
 rotatingAssemblies.push(fanRot);
 {
-  ejeMeshes.push(addMesh(fanRot, cylX(0.13, 0.13, 1.1), MAT.steel, 1.25, 0, 0, 'eje'));
+  ejeMeshes.push(addMesh(fanRot, cylX(0.16, 0.16, 1.1), MAT.steel, 1.25, 0, 0, 'eje'));
+  addMesh(fanRot, new THREE.BoxGeometry(0.55, 0.07, 0.16), MAT.steelDark, 0.88, 0.17, 0, 'eje'); // chaveta del eje del motor
   addMesh(fanRot, cylX(0.22, 0.22, 0.28), MAT.steelDark, 3.82, 0, 0, 'ventilador');
   for (let i = 0; i < 7; i++) {
     const pivot = new THREE.Group();
@@ -355,7 +358,7 @@ rotatingAssemblies.push(fanRot);
     blade.rotation.y = 0.55;
   }
 }
-const fanCoverGroup = makeAssembly([2.95, 0, 0]);
+const fanCoverGroup = makeAssembly([2.95, 0, 0], false, 'motor');
 {
   addMesh(fanCoverGroup, cylX(0.99, 0.99, 0.62, 44, true), std(0x174a82, 0.5, 0.35, { side: THREE.DoubleSide }), 4.0, CY, 0, 'ventilador');
   addMesh(fanCoverGroup, cylX(0.99, 0.99, 0.08), MAT.blueDark, 4.33, CY, 0, 'ventilador');
@@ -373,7 +376,7 @@ const fanCoverGroup = makeAssembly([2.95, 0, 0]);
 }
 
 /* ================= CAJA DE TERMINALES ================= */
-const terminalGroup = makeAssembly([2.0, 0.75, 0]);
+const terminalGroup = makeAssembly([2.0, 0.75, 0], false, 'motor');
 {
   addMesh(terminalGroup, new THREE.BoxGeometry(1.15, 0.5, 0.85), MAT.blueDark, 2.45, CY + 1.18, 0, 'terminal');
   addMesh(terminalGroup, new THREE.BoxGeometry(1.27, 0.1, 0.97), MAT.steelDark, 2.45, CY + 1.48, 0, 'terminal');
@@ -390,16 +393,22 @@ const terminalGroup = makeAssembly([2.0, 0.75, 0]);
   addMesh(terminalGroup, new THREE.TubeGeometry(curve, 24, 0.05, 10), MAT.black, 0, 0, 0, 'terminal');
 }
 
-/* ================= BANCADA / BASE ================= */
-const baseGroup = makeAssembly([0, 0, 0]);
+/* ================= BANCADA / BASE (un segmento por activo) ================= */
+const baseGroup = makeAssembly([0, 0, 0], false, 'both');
 {
-  addMesh(baseGroup, new THREE.BoxGeometry(8.4, 0.22, 2.3), MAT.steelDark, 0.3, 0.24, 0, 'base');
-  addMesh(baseGroup, new THREE.BoxGeometry(8.1, 0.06, 2.0), MAT.castIron, 0.3, 0.38, 0, 'base');
-  const hazard = new THREE.MeshStandardMaterial({ map: hazardTexture(), roughness: 0.6, metalness: 0.2 });
-  addMesh(baseGroup, new THREE.BoxGeometry(8.4, 0.16, 0.03), hazard, 0.3, 0.24, 1.16, 'base');
-  for (const px of [-3.6, 4.2]) for (const pz of [-0.95, 0.95]) {
-    addMesh(baseGroup, cylY(0.22, 0.26, 0.14, 20), MAT.black, px, 0.07, pz, 'base');
-  }
+  const seg = (asset, cx, len, padXs) => {
+    const plate = addMesh(baseGroup, new THREE.BoxGeometry(len, 0.22, 2.3), MAT.steelDark, cx, 0.24, 0, 'base');
+    const top = addMesh(baseGroup, new THREE.BoxGeometry(len - 0.3, 0.06, 2.0), MAT.castIron, cx, 0.38, 0, 'base');
+    const hazard = new THREE.MeshStandardMaterial({ map: hazardTexture(), roughness: 0.6, metalness: 0.2 });
+    const stripe = addMesh(baseGroup, new THREE.BoxGeometry(len, 0.16, 0.03), hazard, cx, 0.24, 1.16, 'base');
+    const parts = [plate, top, stripe];
+    for (const px of padXs) for (const pz of [-0.95, 0.95]) {
+      parts.push(addMesh(baseGroup, cylY(0.22, 0.26, 0.14, 20), MAT.black, px, 0.07, pz, 'base'));
+    }
+    for (const m of parts) { m.userData.assetSeg = asset; baseSegmentMeshes.push(m); }
+  };
+  seg('pump', -1.55, 5.3, [-3.9, 0.7]);   // bancada de la bomba ACT-014
+  seg('motor', 2.75, 3.5, [1.3, 4.2]);    // bancada del motor ACT-012
 }
 
 /* ================= SUELO Y ENTORNO ================= */
@@ -482,22 +491,26 @@ const PART_INFO = {
   succion: {
     title: 'Boca de succión (DN80)',
     desc: 'Tubería de entrada axial. El líquido entra al centro del rodete a baja presión y es lanzado hacia afuera por la fuerza centrífuga.',
-    specs: [['Diámetro', 'DN80'], ['Conexión', 'Brida PN16'], ['Tipo', 'Axial (end-suction)'], ['Sentido', 'Al centro del rodete']],
+    specs: [['Diámetro', 'DN80'], ['Conexión', 'Brida PN16'], ['Brida (ref. EN 1092-2)', 'Ø200 mm · 8 × Ø19'], ['Tipo', 'Axial (end-suction)'], ['Sentido', 'Al centro del rodete']],
   },
   carcasa: {
     title: 'Carcasa voluta — Bomba ACT-014',
     desc: 'Envuelve al rodete con una cámara en forma de espiral (voluta): a medida que el líquido avanza, el área crece y la velocidad se convierte en presión.',
-    specs: [['Material', 'Fundición de hierro'], ['Tipo', 'Voluta simple'], ['Presión máx.', '10 bar'], ['Patas', 'Integrales a bancada']],
+    specs: [['Material', 'Fundición de hierro'], ['Tipo', 'Voluta simple, patas integrales'], ['Presión máx. (ref.)', '16 bar'], ['Norma (ref.)', 'EN 733 / ISO 2858'], ['Punto nominal (sim.)', 'Q 125 m³/h · H 45 m']],
+    docs: [
+      { titulo: 'Libro de tipo Etanorm — KSB (datos de operación, bridas EN 1092)', tipo: 'Fabricante/referencia · PDF', url: 'https://techworks.ro/wp-content/uploads/2024/01/Etanorm-EU-ME-NA-2.pdf' },
+      { titulo: 'Etanorm — KSB (página del producto)', tipo: 'Fabricante · ksb.com', url: 'https://www.ksb.com/es-es/lc/productos/bomba/bomba-instalada-en-seco/etanorm-etanorm-myflow-etanorm-pro/e04b' },
+    ],
   },
   descarga: {
     title: 'Boca de descarga (DN50)',
     desc: 'Salida tangencial superior. Entrega el líquido a alta presión hacia la línea de impulsión del proceso.',
-    specs: [['Diámetro', 'DN50'], ['Conexión', 'Brida PN16'], ['Orientación', 'Vertical ascendente'], ['Presión descarga', 'Hasta ~7 bar']],
+    specs: [['Diámetro', 'DN50'], ['Conexión', 'Brida PN16'], ['Brida (ref. EN 1092-2)', 'Ø165 mm · 4 × Ø19'], ['Orientación', 'Vertical ascendente'], ['Presión descarga', 'Hasta ~7 bar']],
   },
   rodete: {
     title: 'Rodete (impulsor)',
     desc: 'Única pieza hidráulica activa: sus álabes curvados hacia atrás empujan el líquido radialmente hacia afuera aportando energía cinética y presión.',
-    specs: [['Tipo', 'Cerrado, 6 álabes'], ['Material', 'Bronce'], ['Diámetro exterior', '≈165 mm'], ['Diámetro ojo', '≈68 mm']],
+    specs: [['Tipo', 'Cerrado, 6 álabes'], ['Material', 'Bronce'], ['Diámetro exterior (sim.)', '≈200 mm'], ['Diámetro ojo (sim.)', '≈68 mm']],
   },
   eje: {
     title: 'Eje del rotor',
@@ -584,8 +597,11 @@ const PART_INFO = {
       ['Alimentación', '400 V · 60 Hz (simulado)'],
       ['Protección', 'IP55 (simulado)'],
       ['Acciona a', 'Bomba ACT-014 vía acople'],
+      ['Carcasa (ref. W21)', '160M/L · eje Ø42 mm'],
+      ['Rodamientos (ref. W21)', '6309 lado mando / 6209 lado libre'],
     ],
     docs: [
+      { titulo: 'Catálogo WEG W21 (PDF) — frames, dimensiones y rodamientos 160M/L', tipo: 'Fabricante · weg.net', url: 'https://static.weg.net/medias/downloadcenter/h68/h5f/WEG-WMO-W21-aluminium-multimounting-50096575-english-web.pdf' },
       { titulo: 'Ficha técnica de motores WEG W21 (referencia comparable)', tipo: 'Comercial · exhibirequipos.com', url: 'https://exhibirequipos.com/wp-content/uploads/2022/08/Ficha-tecnica-Motores-WEG-W21.pdf' },
       { titulo: 'Motor WEG W21 25 HP 3600 rpm — publicación comercial', tipo: 'Comercial · transformotor.com.co', url: 'https://www.transformotor.com.co/product-page/motor-el%C3%A9ctrico-weg-25-hp-3600-rpm-trif%C3%A1sico' },
       { titulo: 'Manual interno del activo ACT-012', tipo: 'SIMULADO · documento ficticio, sin archivo en esta demo', url: null },
@@ -690,8 +706,12 @@ const _v = new THREE.Vector3();
 function updateLabels(show) {
   labelsRoot.style.display = show ? 'block' : 'none';
   if (!show) return;
+  const activeKey = state.activeAsset === 'pump' ? 'ACT-014' : 'ACT-012';
   for (const l of LABELS) {
-    _v.copy(l.off);
+    const assetKey = ASSET_BY_PART[l.id];
+    if (assetKey !== 'SET' && assetKey !== activeKey) { l.el.style.display = 'none'; continue; }
+    if (l.id === 'base') _v.set(state.activeAsset === 'pump' ? -3.6 : 4.2, 0.35, 1.15);
+    else _v.copy(l.off);
     l.obj.localToWorld(_v);
     _v.project(camera);
     if (_v.z > 1 || _v.x < -1.05 || _v.x > 1.05 || _v.y < -1.05 || _v.y > 1.05) {
@@ -718,7 +738,8 @@ const state = {
   showFlow: true,
   showLabels: true,
   faultLevel: 1,         // 0..1 — falla simulada del rodamiento siempre activa
-  vib: 0, tempMotor: 24, tempBearing: 24,
+  activeAsset: 'pump',   // pestaña visible: 'pump' (ACT-014) | 'motor' (ACT-012)
+  vib: 0, vibMotor: 0, tempMotor: 24, tempBearing: 24,
   angle: 0,
 };
 
@@ -736,6 +757,18 @@ for (const [id, info] of Object.entries(PART_INFO)) {
 }
 
 function partBox(id) {
+  if (id === 'base') {
+    const box = new THREE.Box3();
+    let empty = true;
+    for (const m of baseSegmentMeshes) {
+      if (!m.visible) continue;
+      m.geometry.computeBoundingBox();
+      const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);
+      if (empty) box.copy(b); else box.union(b);
+      empty = false;
+    }
+    return empty ? null : box;
+  }
   const objs = PART_OBJECTS[id] || [];
   const box = new THREE.Box3();
   let empty = true;
@@ -782,16 +815,57 @@ function focusPart(id) {
   flyTo([pos.x, pos.y, pos.z], [center.x, center.y, center.z]);
 }
 
-function syncAssetChips(key) {
-  const active = key === 'ACT-014' ? 'pump' : key === 'ACT-012' ? 'motor' : 'all';
-  document.querySelectorAll('[data-asset]').forEach((b) => {
-    b.setAttribute('aria-pressed', String(b.dataset.asset === active));
+function syncTabs(key) {
+  const active = key === 'ACT-014' ? 'pump' : key === 'ACT-012' ? 'motor' : state.activeAsset;
+  document.querySelectorAll('[data-asset-tab]').forEach((b) => {
+    b.setAttribute('aria-selected', String(b.dataset.assetTab === active));
   });
+}
+
+function applyAssetVisibility() {
+  const a = state.activeAsset;
+  pumpGroup.children.forEach((g) => {
+    const m = g.userData.assetMode;
+    if (m) g.visible = (m === 'both' || m === a);
+  });
+  // Acople: en la bomba se ven el cubo de la bomba y la estrella;
+  // en el motor, la estrella y el cubo del motor (el resto queda oculto por pestaña).
+  acopleMeshes.forEach((m, i) => { m.visible = a === 'pump' ? i <= 1 : i >= 1; });
+  baseSegmentMeshes.forEach((m) => { m.visible = m.userData.assetSeg === a; });
+}
+
+function setActiveAsset(asset, opts = {}) {
+  if (asset !== 'pump' && asset !== 'motor') return;
+  state.activeAsset = asset;
+  applyAssetVisibility();
+  syncTabs(asset === 'pump' ? 'ACT-014' : 'ACT-012');
+  const isPump = asset === 'pump';
+  const card = document.getElementById('detailPanel');
+  card.querySelector('.alert-card').classList.toggle('ok', !isPump);
+  document.getElementById('alertTitle').textContent = isPump ? 'Falla simulada activa' : 'Sin falla simulada activa';
+  document.getElementById('alertSub').textContent = isPump
+    ? 'Rodamiento de la bomba ACT-014 · Escenario ficticio de capacitación'
+    : 'Motor ACT-012 · Operación simulada normal';
+  document.getElementById('alertDesc').textContent = isPump
+    ? 'Síntomas simulados (vibración y temperatura elevadas). No es un diagnóstico de un equipo real; toda intervención corresponde a personal autorizado.'
+    : 'El ACT-012 no tiene falla asignada en este escenario; la falla activa está en el rodamiento de la bomba ACT-014 (pestaña ACT-014).';
+  document.getElementById('vibLabel').textContent = isPump ? 'Vibración del rodamiento (sim.)' : 'Vibración del motor (sim.)';
+  document.getElementById('tempLabel').textContent = isPump ? 'Temp. del alojamiento (sim.)' : 'Temp. del motor (sim.)';
+  document.getElementById('btnFocusBearing').textContent = isPump ? 'Enfocar rodamiento' : 'Enfocar motor';
+  document.getElementById('btnReportBearing').textContent = isPump ? 'Reportar esta falla' : 'Reportar falla del motor';
+  document.getElementById('btnViewBearing').style.display = isPump ? '' : 'none';
+  if (opts.fly && VIEWS[asset]) flyTo(VIEWS[asset][0], VIEWS[asset][1]);
+  if (opts.select !== false) selectPart(isPump ? 'rodamiento' : 'motor', { focus: false });
 }
 
 function selectPart(id, opts = {}) {
   selectedId = id || null;
   partSelect.value = selectedId || '';
+  if (selectedId) {
+    const k = ASSET_BY_PART[selectedId];
+    const want = k === 'ACT-014' ? 'pump' : k === 'ACT-012' ? 'motor' : null;
+    if (want && want !== state.activeAsset) setActiveAsset(want, { select: false });
+  }
   applyHighlight();
   for (const l of LABELS) l.el.classList.toggle('active', l.id === selectedId);
   const title = document.getElementById('partTitle');
@@ -808,7 +882,7 @@ function selectPart(id, opts = {}) {
   if (!selectedId) {
     title.textContent = 'Conjunto completo';
     if (assetEl) assetEl.textContent = 'Activo: ' + ASSET_LABEL.SET;
-    syncAssetChips('all');
+    syncTabs(state.activeAsset);
     desc.textContent = 'Haz clic en cualquier pieza del modelo 3D para enfocarla y ver su ficha técnica, documentación y antecedentes.';
     specs.innerHTML = '';
     faultEl.textContent = 'Selecciona una pieza del modelo 3D.';
@@ -825,7 +899,7 @@ function selectPart(id, opts = {}) {
   const isFault = selectedId === FAULT_PART;
   const assetKey = ASSET_BY_PART[selectedId] || 'SET';
   if (assetEl) assetEl.textContent = 'Activo: ' + ASSET_LABEL[assetKey];
-  syncAssetChips(assetKey);
+  syncTabs(assetKey);
   title.textContent = info.title;
   desc.textContent = info.desc;
   statusEl.textContent = isFault ? 'FALLA SIMULADA ACTIVA' : 'Sin falla simulada';
@@ -861,6 +935,12 @@ function selectPart(id, opts = {}) {
 }
 partSelect.addEventListener('change', () => selectPart(partSelect.value || null, { focus: true }));
 
+function isEffectivelyVisible(obj) {
+  let n = obj;
+  while (n) { if (!n.visible) return false; n = n.parent; }
+  return true;
+}
+
 // Raycast: clic (no arrastre) sobre una pieza
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
@@ -872,6 +952,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   raycaster.setFromCamera(pointerNDC, camera);
   const hits = raycaster.intersectObject(pumpGroup, true);
   for (const hit of hits) {
+    if (!isEffectivelyVisible(hit.object)) continue; // pieza de la otra pestaña (oculta)
     let node = hit.object;
     while (node && !node.userData.partId) node = node.parent;
     if (node) { selectPart(node.userData.partId, { focus: true }); return; }
@@ -913,15 +994,23 @@ function flyTo(pos, tgt) {
 controls.addEventListener('start', () => { camAnim = null; });
 const VIEWS = {
   general:   [[8.0, 4.8, 9.2], [0.2, 1.5, 0]],
+  pump:      [[-0.8, 3.4, 8.4], [-1.35, 1.55, 0]],
+  motor:     [[2.5, 3.1, 7.6], [2.45, 1.5, 0]],
   lateral:   [[0.2, 2.0, 11.5], [0.2, 1.5, 0]],
   succion:   [[-8.6, 2.0, 2.6], [-1.9, 1.6, 0]],
   superior:  [[0.4, 10.5, 2.8], [0.2, 1.0, 0]],
-  motor:     [[6.4, 3.2, 5.2], [2.6, 1.6, 0]],
   explosion: [[12.0, 6.8, 15.5], [1.2, 1.6, 0]],
+  pumpExplosion:  [[-1.4, 4.8, 10.5], [-1.7, 1.6, 0]],
+  motorExplosion: [[3.4, 5.0, 12.5], [3.4, 1.6, 0]],
 };
 document.querySelectorAll('[data-view]').forEach((b) => {
   b.addEventListener('click', () => {
     if (b.dataset.view === 'rodamiento') { selectPart('rodamiento', { focus: true }); return; }
+    if (b.dataset.view === 'general') {
+      const v = VIEWS[state.activeAsset];
+      if (v) flyTo(v[0], v[1]);
+      return;
+    }
     const v = VIEWS[b.dataset.view];
     if (v) flyTo(v[0], v[1]);
   });
@@ -931,13 +1020,9 @@ document.querySelectorAll('[data-view]').forEach((b) => {
 const $ = (id) => document.getElementById(id);
 $('togglePanels').addEventListener('click', () => document.body.classList.toggle('panels-hidden'));
 
-// Selector de activo: conjunto completo / bomba ACT-014 / motor ACT-012
-document.querySelectorAll('[data-asset]').forEach((b) => {
-  b.addEventListener('click', () => {
-    if (b.dataset.asset === 'pump') selectPart('carcasa', { focus: true });
-    else if (b.dataset.asset === 'motor') selectPart('motor', { focus: true });
-    else { selectPart(null); flyTo(VIEWS.general[0], VIEWS.general[1]); }
-  });
+// Pestañas de modelo: ACT-014 Bomba | ACT-012 Motor (modelos 3D separados)
+document.querySelectorAll('[data-asset-tab]').forEach((b) => {
+  b.addEventListener('click', () => setActiveAsset(b.dataset.assetTab, { fly: true }));
 });
 
 // Marcha/parada y velocidad del conjunto (controles compactos en la barra inferior)
@@ -964,7 +1049,10 @@ $('rpmRange').addEventListener('input', (e) => {
 $('btnExplode').addEventListener('click', (e) => {
   state.explodeTarget = state.explodeTarget ? 0 : 1;
   e.currentTarget.setAttribute('aria-pressed', String(state.explodeTarget === 1));
-  if (state.explodeTarget === 1) flyTo(VIEWS.explosion[0], VIEWS.explosion[1]);
+  if (state.explodeTarget === 1) {
+    const v = state.activeAsset === 'pump' ? VIEWS.pumpExplosion : VIEWS.motorExplosion;
+    flyTo(v[0], v[1]);
+  }
 });
 $('btnXray').addEventListener('click', (e) => {
   setXray(!state.xray);
@@ -975,9 +1063,9 @@ $('btnLabels').addEventListener('click', (e) => {
   e.currentTarget.setAttribute('aria-pressed', String(state.showLabels));
   updateLabels(state.showLabels); // aplicación inmediata, sin esperar al siguiente frame
 });
-$('btnFocusBearing').addEventListener('click', () => selectPart('rodamiento', { focus: true }));
+$('btnFocusBearing').addEventListener('click', () => selectPart(state.activeAsset === 'pump' ? 'rodamiento' : 'motor', { focus: true }));
 $('btnFocusPart').addEventListener('click', () => { if (selectedId) focusPart(selectedId); });
-$('btnReportBearing').addEventListener('click', () => openReportModal('rodamiento'));
+$('btnReportBearing').addEventListener('click', () => openReportModal(state.activeAsset === 'pump' ? 'rodamiento' : 'motor'));
 $('btnOpenReportTop').addEventListener('click', () => openReportModal(selectedId || 'rodamiento'));
 $('btnOpenReports').addEventListener('click', () => openReportsModal());
 
@@ -1281,20 +1369,29 @@ function updateCondition(dt) {
   const tempTargetB = 24 + 26 * r * r + fault * 30 * Math.min(1, r * 2);
   state.tempMotor += (tempTargetM - state.tempMotor) * Math.min(1, dt * 0.06);
   state.tempBearing += (tempTargetB - state.tempBearing) * Math.min(1, dt * 0.08);
+  // Vibración sana simulada del motor ACT-012 (sin falla asignada)
+  state.vibMotor = 0.5 + 1.2 * r * r + (state.rpmActual > 50 ? Math.random() * 0.12 : 0);
+  if (state.rpmActual < 60) state.vibMotor *= Math.max(0, state.rpmActual / 60);
 
-  // DOM (solo indicadores de la condición simulada del rodamiento)
-  $('valVib').textContent = `${fmt(state.vib, 1)} mm/s`;
-  $('barVib').style.width = `${Math.min(100, (state.vib / 12) * 100)}%`;
-  $('valTempB').textContent = `${fmt(state.tempBearing, 0)} °C`;
-  $('barTempB').style.width = `${Math.min(100, ((state.tempBearing - 20) / 80) * 100)}%`;
+  // DOM: la tarjeta muestra la condición del modelo de la pestaña activa
+  const isPump = state.activeAsset === 'pump';
+  const showVib = isPump ? state.vib : state.vibMotor;
+  const showTemp = isPump ? state.tempBearing : state.tempMotor;
+  $('valVib').textContent = `${fmt(showVib, 1)} mm/s`;
+  $('barVib').style.width = `${Math.min(100, (showVib / 12) * 100)}%`;
+  $('valTempB').textContent = `${fmt(showTemp, 0)} °C`;
+  $('barTempB').style.width = `${Math.min(100, ((showTemp - 20) / 80) * 100)}%`;
 
   const pill = $('statusPill');
   if (state.rpmActual < 50) {
     pill.className = 'status-pill stopped';
-    pill.innerHTML = '<span class="dot"></span>DETENIDO · FALLA EN ACT-014';
-  } else {
+    pill.innerHTML = `<span class="dot"></span>DETENIDO · ${isPump ? 'FALLA EN ACT-014' : 'MOTOR ACT-012'}`;
+  } else if (isPump) {
     pill.className = 'status-pill fault-pill';
     pill.innerHTML = '<span class="dot"></span>FALLA SIMULADA · RODAMIENTO ACT-014';
+  } else {
+    pill.className = 'status-pill running';
+    pill.innerHTML = '<span class="dot"></span>EN MARCHA · MOTOR ACT-012';
   }
 }
 
@@ -1330,7 +1427,7 @@ function animate() {
   const flowSpeed = r;
   const explodeFade = Math.max(0, 1 - state.explode * 2.2);
   flowMat.opacity = state.showFlow ? 0.92 * Math.min(1, r * 1.6) * explodeFade : 0;
-  flowPoints.visible = flowMat.opacity > 0.02;
+  flowPoints.visible = flowMat.opacity > 0.02 && state.activeAsset === 'pump';
   if (flowPoints.visible) {
     for (let i = 0; i < N_FLOW; i++) {
       const pt = flowParticles[i];
@@ -1393,8 +1490,10 @@ document.body.classList.add('running');
 setXray(true);
 setExplode(0);
 initReports();
+camera.position.set(...VIEWS.pump[0]);
+controls.target.set(...VIEWS.pump[1]);
+setActiveAsset('pump', { fly: false }); // abre en la pestaña ACT-014, ficha en el rodamiento con falla
 updateCondition(0.1);
-selectPart('rodamiento'); // la ficha inicia en la pieza con la falla simulada
 animate();
 
 // ---------- Resize ----------

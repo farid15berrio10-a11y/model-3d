@@ -1,15 +1,16 @@
 # Model 3D — Bomba ACT-014 + Motor ACT-012 y gestión de fallas
 
-Modelo 3D funcional e interactivo del conjunto **bomba centrífuga ACT-014**
-accionada por el **motor eléctrico ACT-012**, convertido en un **sistema de
-gestión y reporte de fallas industriales**: la falla simulada del rodamiento
-de la bomba se resalta en rojo intermitente, al hacer clic en cualquier
-componente la cámara se enfoca en él y se muestra su ficha (activo, falla
-simulada, ficha técnica, documentación, precio/proveedores en COP,
-disponibilidad e historial). Incluye marcha/parada y velocidad simuladas,
-reporte de fallas con evidencias adjuntas y consulta de estado persistida
-en el navegador. Los códigos ACT-012/ACT-014 son etiquetas de la demo
-(datos simulados declarados).
+Dos modelos 3D funcionales e interactivos, **separados por pestañas**:
+**ACT-014 · Bomba** (centrífuga end-suction con voluta, rodete, sello y
+rodamiento) y **ACT-012 · Motor** (trifásico TEFC aleteado con ventilador y
+caja de terminales), dentro de un **sistema de gestión y reporte de fallas
+industriales**: la falla simulada del rodamiento de la ACT-014 se resalta en
+rojo intermitente, al hacer clic en cualquier componente la cámara se enfoca
+en él y se muestra su ficha (activo, falla simulada, ficha técnica,
+documentación, precio/proveedores en COP, disponibilidad e historial).
+Incluye marcha/parada y velocidad simuladas, reporte de fallas con
+evidencias adjuntas y consulta de estado persistida en el navegador. Los
+códigos ACT-012/ACT-014 son etiquetas de la demo (datos simulados declarados).
 
 ![Three.js](https://img.shields.io/badge/Three.js-3D-38bdf8) ![Sin build](https://img.shields.io/badge/build-ninguno-22c55e) ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)
 
@@ -46,11 +47,12 @@ model-3d/
 
 ## Funcionalidades
 
-- **Modelo 3D:** conjunto bomba–motor completo (voluta y rodete de bronce de
-  la ACT-014; motor aleteado, ventilador y caja de terminales del ACT-012;
-  acople, eje y bancada compartidos), con orbitar/zoom, selector de activo
-  (Conjunto / ACT-014 / ACT-012), enfoque por pieza al hacer clic, vista
-  explotada, rayos X (carcasa transparente) y etiquetas.
+- **Dos modelos 3D por pestañas:** ACT-014 (voluta, rodete de bronce, sello,
+  rodamiento y eje con medio acople, sobre su propia bancada) y ACT-012
+  (carcasa aleteada, ventilador con rejilla, caja de terminales y eje con
+  chaveta y medio acople, sobre su propia bancada), con orbitar/zoom,
+  enfoque por pieza al hacer clic, vista explotada por modelo, rayos X
+  (carcasa transparente) y etiquetas según la pestaña activa.
 - **Operación simulada:** encendido/apagado y velocidad 0–3600 rpm desde la
   barra inferior; el rotor gira con inercia y el flujo responde a la velocidad.
 - **Falla simulada (rodamiento ACT-014):** pulso rojo intermitente, etiqueta
@@ -73,8 +75,9 @@ precios del rodamiento **SKF 6206-2RS1** ($42.200 COP en ABC Rodamientos) y
 los motores comparables **WEG 25 HP/3600 rpm** para el ACT-012
 ($8.553.582 COP en Transformotor; $8.910.700 COP en Exhibir Equipos) provienen
 de fuentes públicas verificables; son referencias de mercado, no equivalencia
-con los activos simulados. Detalle completo en
-[`docs/FUENTES-Y-DATOS.md`](docs/FUENTES-Y-DATOS.md).
+con los activos simulados. Las referencias de diseño (KSB Etanorm para la
+bomba y catálogo WEG W21 para el motor) también están enlazadas en las fichas
+y en [`docs/FUENTES-Y-DATOS.md`](docs/FUENTES-Y-DATOS.md).
 
 > Demo administrativa y de capacitación: no diagnostica equipos reales ni
 > prescribe intervenciones; los reportes no se envían a ningún sistema

@@ -16,11 +16,10 @@
       <span class="kicker">Tren de potencia · Bomba + Motor · Demo IOI</span>
       <h1><span>ACT-014</span> Bomba · <span>ACT-012</span> Motor</h1>
       <p>Modelo 3D funcional e interactivo · Clic en una pieza para enfocarla y ver su ficha</p>
-      <div class="asset-switch" role="group" aria-label="Seleccionar activo">
-        <button class="btn chip asset-chip" type="button" data-asset="all" aria-pressed="false">Conjunto</button>
-        <button class="btn chip asset-chip" type="button" data-asset="pump" aria-pressed="true">ACT-014 · Bomba</button>
-        <button class="btn chip asset-chip" type="button" data-asset="motor" aria-pressed="false">ACT-012 · Motor</button>
-      </div>
+      <nav class="asset-tabs" role="tablist" aria-label="Modelos 3D por activo">
+        <button class="asset-tab" type="button" role="tab" data-asset-tab="pump" aria-selected="true"><span class="tab-faultdot" aria-hidden="true"></span>ACT-014 · Bomba</button>
+        <button class="asset-tab" type="button" role="tab" data-asset-tab="motor" aria-selected="false">ACT-012 · Motor</button>
+      </nav>
     </div>
     <div class="top-actions">
       <span id="statusPill" class="status-pill fault-pill"><span class="dot"></span>FALLA SIMULADA · RODAMIENTO ACT-014</span>
@@ -36,19 +35,19 @@
       <div class="alert-head">
         <span class="alert-icon" aria-hidden="true">⚠</span>
         <div>
-          <strong>Falla simulada activa</strong>
-          <small>Rodamiento de la bomba ACT-014 · Escenario ficticio de capacitación</small>
+          <strong id="alertTitle">Falla simulada activa</strong>
+          <small id="alertSub">Rodamiento de la bomba ACT-014 · Escenario ficticio de capacitación</small>
         </div>
       </div>
       <div class="field meter">
-        <span>Vibración del rodamiento (sim.) <strong id="valVib">0,0 mm/s</strong></span>
+        <span><span id="vibLabel">Vibración del rodamiento (sim.)</span> <strong id="valVib">0,0 mm/s</strong></span>
         <span class="meter-track"><span id="barVib" class="meter-fill vib"></span></span>
       </div>
       <div class="field meter">
-        <span>Temp. del alojamiento (sim.) <strong id="valTempB">24 °C</strong></span>
+        <span><span id="tempLabel">Temp. del alojamiento (sim.)</span> <strong id="valTempB">24 °C</strong></span>
         <span class="meter-track"><span id="barTempB" class="meter-fill temp"></span></span>
       </div>
-      <p class="hint">Síntomas simulados (vibración y temperatura elevadas). No es un diagnóstico de un equipo real; toda intervención corresponde a personal autorizado.</p>
+      <p id="alertDesc" class="hint">Síntomas simulados (vibración y temperatura elevadas). No es un diagnóstico de un equipo real; toda intervención corresponde a personal autorizado.</p>
       <div class="alert-actions">
         <button id="btnFocusBearing" class="btn btn-danger-sm" type="button">Enfocar rodamiento</button>
         <button id="btnReportBearing" class="btn btn-ghost" type="button">Reportar esta falla</button>
