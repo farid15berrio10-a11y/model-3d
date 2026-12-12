@@ -1,12 +1,15 @@
-# Model 3D — Bomba industrial BS-2950 y gestión de fallas
+# Model 3D — Bomba ACT-014 + Motor ACT-012 y gestión de fallas
 
-Modelo 3D interactivo de una bomba centrífuga industrial convertido en un
-**sistema de gestión y reporte de fallas industriales**: la falla simulada de
-un rodamiento se resalta en rojo intermitente, al hacer clic en cualquier
-componente la cámara se enfoca en él y se muestra su ficha (falla simulada,
-ficha técnica, documentación, precio/proveedores en COP, disponibilidad e
-historial). Incluye reporte de fallas con evidencias adjuntas y consulta de
-estado persistida en el navegador.
+Modelo 3D funcional e interactivo del conjunto **bomba centrífuga ACT-014**
+accionada por el **motor eléctrico ACT-012**, convertido en un **sistema de
+gestión y reporte de fallas industriales**: la falla simulada del rodamiento
+de la bomba se resalta en rojo intermitente, al hacer clic en cualquier
+componente la cámara se enfoca en él y se muestra su ficha (activo, falla
+simulada, ficha técnica, documentación, precio/proveedores en COP,
+disponibilidad e historial). Incluye marcha/parada y velocidad simuladas,
+reporte de fallas con evidencias adjuntas y consulta de estado persistida
+en el navegador. Los códigos ACT-012/ACT-014 son etiquetas de la demo
+(datos simulados declarados).
 
 ![Three.js](https://img.shields.io/badge/Three.js-3D-38bdf8) ![Sin build](https://img.shields.io/badge/build-ninguno-22c55e) ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)
 
@@ -43,16 +46,19 @@ model-3d/
 
 ## Funcionalidades
 
-- **Modelo 3D:** bomba centrífuga completa (voluta, rodete de bronce, sello,
-  rodamiento, acople con protección, motor aleteado, ventilador, bancada),
-  con orbitar/zoom, vista general, enfoque por pieza al hacer clic, vista
+- **Modelo 3D:** conjunto bomba–motor completo (voluta y rodete de bronce de
+  la ACT-014; motor aleteado, ventilador y caja de terminales del ACT-012;
+  acople, eje y bancada compartidos), con orbitar/zoom, selector de activo
+  (Conjunto / ACT-014 / ACT-012), enfoque por pieza al hacer clic, vista
   explotada, rayos X (carcasa transparente) y etiquetas.
-- **Falla simulada (rodamiento):** pulso rojo intermitente, etiqueta
+- **Operación simulada:** encendido/apagado y velocidad 0–3600 rpm desde la
+  barra inferior; el rotor gira con inercia y el flujo responde a la velocidad.
+- **Falla simulada (rodamiento ACT-014):** pulso rojo intermitente, etiqueta
   «Rodamiento · FALLA», vibración y temperatura del alojamiento elevadas
   (simulado) y alerta con acceso directo a la pieza.
-- **Ficha por pieza:** nombre, estado, falla simulada, ficha técnica,
-  documentación enlazada, precio y proveedores verificables en COP,
-  disponibilidad e historial de mantenimiento.
+- **Ficha por pieza:** activo (ACT-014/ACT-012/conjunto), nombre, estado,
+  falla simulada, ficha técnica, documentación enlazada, precio y proveedores
+  verificables en COP, disponibilidad e historial de mantenimiento.
 - **Reportes:** crear (pieza precargada, tipo, prioridad, autor, descripción y
   evidencias adjuntas), folio automático `F-AAAA-NNNN`, consultar con
   búsqueda/filtros, detalle con historial de estados y evidencias, avanzar
@@ -61,12 +67,14 @@ model-3d/
 
 ## Datos simulados y verificados
 
-La condición, el historial y los reportes semilla son **simulados** y están
-etiquetados así en la interfaz. La ficha y los precios del rodamiento
-**SKF 6206-2RS1** provienen de fuentes públicas verificables (fabricante SKF
-y proveedores en Colombia, con precio publicado de **$42.200 COP** en ABC
-Rodamientos). Detalle completo de fuentes, fechas de consulta y limitaciones
-en [`docs/FUENTES-Y-DATOS.md`](docs/FUENTES-Y-DATOS.md).
+Los códigos ACT-014/ACT-012, la condición, el historial y los reportes semilla
+son **simulados** y están etiquetados así en la interfaz. La ficha y los
+precios del rodamiento **SKF 6206-2RS1** ($42.200 COP en ABC Rodamientos) y
+los motores comparables **WEG 25 HP/3600 rpm** para el ACT-012
+($8.553.582 COP en Transformotor; $8.910.700 COP en Exhibir Equipos) provienen
+de fuentes públicas verificables; son referencias de mercado, no equivalencia
+con los activos simulados. Detalle completo en
+[`docs/FUENTES-Y-DATOS.md`](docs/FUENTES-Y-DATOS.md).
 
 > Demo administrativa y de capacitación: no diagnostica equipos reales ni
 > prescribe intervenciones; los reportes no se envían a ningún sistema

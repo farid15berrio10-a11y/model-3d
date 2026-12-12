@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bomba BS-2950 — Sistema de gestión de fallas industriales</title>
-  <meta name="description" content="Sistema de gestión y reporte de fallas industriales con modelo 3D interactivo: falla simulada en rodamiento, ficha técnica, proveedores verificables y reportes con evidencias." />
+  <title>ACT-014 Bomba · ACT-012 Motor — Modelo 3D y gestión de fallas</title>
+  <meta name="description" content="Modelo 3D funcional e interactivo del conjunto bomba ACT-014 y motor eléctrico ACT-012, con sistema de gestión y reporte de fallas industriales (demo IOI)." />
   <link rel="stylesheet" href="./src/styles.css" />
 </head>
 <body>
@@ -13,12 +13,17 @@
 
   <header class="topbar">
     <div class="title-block">
-      <span class="kicker">Sistema de gestión de fallas industriales · Demo IOI</span>
-      <h1>Bomba <span>BS-2950</span> · Gestión de fallas</h1>
-      <p>Modelo 3D del equipo · Clic en una pieza para enfocarla y ver su ficha</p>
+      <span class="kicker">Tren de potencia · Bomba + Motor · Demo IOI</span>
+      <h1><span>ACT-014</span> Bomba · <span>ACT-012</span> Motor</h1>
+      <p>Modelo 3D funcional e interactivo · Clic en una pieza para enfocarla y ver su ficha</p>
+      <div class="asset-switch" role="group" aria-label="Seleccionar activo">
+        <button class="btn chip asset-chip" type="button" data-asset="all" aria-pressed="false">Conjunto</button>
+        <button class="btn chip asset-chip" type="button" data-asset="pump" aria-pressed="true">ACT-014 · Bomba</button>
+        <button class="btn chip asset-chip" type="button" data-asset="motor" aria-pressed="false">ACT-012 · Motor</button>
+      </div>
     </div>
     <div class="top-actions">
-      <span id="statusPill" class="status-pill fault-pill"><span class="dot"></span>FALLA SIMULADA · RODAMIENTO</span>
+      <span id="statusPill" class="status-pill fault-pill"><span class="dot"></span>FALLA SIMULADA · RODAMIENTO ACT-014</span>
       <button id="btnOpenReports" class="btn btn-ghost" type="button">Reportes <span id="reportsBadge" class="badge-count">0</span></button>
       <button id="btnOpenReportTop" class="btn btn-report" type="button">Reportar falla</button>
       <button id="togglePanels" class="btn btn-ghost" type="button" title="Mostrar u ocultar la ficha">Ficha</button>
@@ -32,7 +37,7 @@
         <span class="alert-icon" aria-hidden="true">⚠</span>
         <div>
           <strong>Falla simulada activa</strong>
-          <small>Rodamiento del eje · Escenario ficticio de capacitación</small>
+          <small>Rodamiento de la bomba ACT-014 · Escenario ficticio de capacitación</small>
         </div>
       </div>
       <div class="field meter">
@@ -55,6 +60,7 @@
       <select id="partSelect" aria-label="Seleccionar pieza"></select>
       <h3 id="partTitle">Bomba completa</h3>
       <span id="partStatus" class="status-badge st-ok">Sin falla simulada</span>
+      <p id="partAsset" class="asset-tag">Activo: —</p>
       <p id="partDesc">Haz clic en cualquier pieza del modelo 3D para enfocarla y ver su ficha técnica, documentación y antecedentes.</p>
 
       <h4>Falla simulada</h4>
@@ -73,16 +79,24 @@
       <ul id="partHistory" class="history-list"></ul>
 
       <p class="hint data-note">
-        <strong>Separación de datos (IOI):</strong> la condición, el historial y los reportes de ejemplo son
-        <b>simulados</b>. Los precios, proveedores y la ficha del rodamiento SKF 6206-2RS1 provienen de fuentes
-        públicas verificables enlazadas en cada ficha; confirmar precio y stock antes de comprar.
+        <strong>Separación de datos (IOI):</strong> los códigos ACT-014/ACT-012, la condición, el historial y los
+        reportes de ejemplo son <b>simulados</b> (supuestos declarados de la demo). Los precios, proveedores y fichas
+        enlazadas (rodamiento SKF 6206 y motor comparable WEG 25 HP) provienen de fuentes públicas verificables;
+        confirmar precio y stock antes de comprar.
       </p>
       <button id="btnFocusPart" class="btn btn-ghost wide" type="button">Enfocar pieza en el modelo</button>
     </section>
   </aside>
 
   <!-- Barra de herramientas de vista -->
-  <footer id="toolbar" class="toolbar" aria-label="Herramientas de vista">
+  <footer id="toolbar" class="toolbar" aria-label="Herramientas de vista y operación">
+    <button id="btnPower" class="btn chip power-chip" type="button" aria-pressed="true" title="Encender o apagar el conjunto ACT-014 + ACT-012">⏻ En marcha</button>
+    <label class="rpm-control" for="rpmRange" title="Velocidad del conjunto (simulada)">
+      <span>Vel.</span>
+      <input id="rpmRange" type="range" min="0" max="3600" step="10" value="3500" />
+      <strong id="rpmValue">3500 rpm</strong>
+    </label>
+    <span class="toolbar-sep" aria-hidden="true"></span>
     <button class="btn chip" type="button" data-view="general">General</button>
     <button id="btnViewBearing" class="btn chip fault-chip" type="button" data-view="rodamiento">Rodamiento</button>
     <button id="btnExplode" class="btn chip" type="button" aria-pressed="false">Explotada</button>

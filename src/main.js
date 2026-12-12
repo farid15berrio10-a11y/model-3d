@@ -103,19 +103,19 @@ function hazardTexture() {
   t.wrapS = THREE.RepeatWrapping; t.repeat.x = 6; t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-function nameplateTexture() {
+function nameplateTexture(title, line1, line2, line3) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256;
   const x = c.getContext('2d');
   x.fillStyle = '#0f172a'; x.fillRect(0, 0, 512, 256);
   x.strokeStyle = '#38bdf8'; x.lineWidth = 8; x.strokeRect(10, 10, 492, 236);
   x.textAlign = 'center';
-  x.fillStyle = '#e2e8f0'; x.font = 'bold 44px system-ui, sans-serif';
-  x.fillText('BOMBA BS-2950', 256, 72);
+  x.fillStyle = '#e2e8f0'; x.font = 'bold 46px system-ui, sans-serif';
+  x.fillText(title, 256, 72);
   x.font = '32px system-ui, sans-serif'; x.fillStyle = '#7dd3fc';
-  x.fillText('18,5 kW · 2950 rpm', 256, 128);
+  x.fillText(line1, 256, 128);
   x.fillStyle = '#cbd5e1'; x.font = '28px system-ui, sans-serif';
-  x.fillText('Q 125 m³/h   H 45 m', 256, 178);
-  x.fillText('IP55 · 50 Hz · 400 V', 256, 222);
+  x.fillText(line2, 256, 178);
+  x.fillText(line3, 256, 222);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
@@ -192,6 +192,15 @@ const casingGroup = makeAssembly([-1.35, 0, 0]);
   }
   // Tapón de cebado superior
   addMesh(casingGroup, cylY(0.07, 0.07, 0.16, 6), MAT.steel, -2.3, CY + 1.02, 0.3, 'carcasa');
+  // Placa de características de la bomba ACT-014 sobre una base en el frente de la voluta
+  addMesh(casingGroup, new THREE.BoxGeometry(1.02, 0.54, 0.05), MAT.steelDark, -1.9, CY - 0.28, 1.0, 'carcasa');
+  const pumpPlate = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.96, 0.48),
+    new THREE.MeshStandardMaterial({ map: nameplateTexture('BOMBA ACT-014', 'Q 125 m³/h · H 45 m', 'DN80 × DN50 · PN16', 'COD. ACT-014'), roughness: 0.4, metalness: 0.5 })
+  );
+  pumpPlate.position.set(-1.9, CY - 0.28, 1.035);
+  pumpPlate.userData.partId = 'carcasa';
+  casingGroup.add(pumpPlate);
 }
 
 /* ================= DESCARGA (tangencial, vertical) ================= */
@@ -311,13 +320,18 @@ const motorGroup = makeAssembly([2.0, 0, 0]);
     addMesh(motorGroup, new THREE.BoxGeometry(0.3, 0.85, 0.18), MAT.blueDark, fx, 0.78, zs * 0.58, 'motor');
     addMesh(motorGroup, new THREE.BoxGeometry(0.52, 0.12, 0.36), MAT.blueDark, fx, 0.4, zs * 0.58, 'motor');
   }
+  // Tapa del rodamiento delantero del motor ACT-012 (donde entra el eje)
+  addMesh(motorGroup, cylX(0.34, 0.34, 0.1, 32), MAT.steelDark, 1.13, CY, 0, 'motor');
+  const bearingCoverGeo = new THREE.TorusGeometry(0.3, 0.045, 10, 36); bearingCoverGeo.rotateY(Math.PI / 2);
+  addMesh(motorGroup, bearingCoverGeo, MAT.steel, 1.07, CY, 0, 'motor');
+  addMesh(motorGroup, cylX(0.18, 0.18, 0.12, 24), MAT.black, 1.05, CY, 0, 'motor');
   // Cáncamo de izaje
   addMesh(motorGroup, cylY(0.05, 0.05, 0.2, 10), MAT.steelDark, 2.0, CY + 1.02, 0, 'motor');
   addMesh(motorGroup, new THREE.TorusGeometry(0.16, 0.045, 10, 24), MAT.steelDark, 2.0, CY + 1.24, 0, 'motor');
   // Placa de características
   const plate = new THREE.Mesh(
     new THREE.PlaneGeometry(1.15, 0.57),
-    new THREE.MeshStandardMaterial({ map: nameplateTexture(), roughness: 0.4, metalness: 0.5 })
+    new THREE.MeshStandardMaterial({ map: nameplateTexture('MOTOR ACT-012', '18,5 kW · 3500 rpm', '400 V · IP55 · 60 Hz', 'COD. ACT-012'), roughness: 0.4, metalness: 0.5 })
   );
   plate.position.set(2.55, CY + 0.02, 1.07);
   plate.userData.partId = 'motor';
@@ -471,7 +485,7 @@ const PART_INFO = {
     specs: [['Diámetro', 'DN80'], ['Conexión', 'Brida PN16'], ['Tipo', 'Axial (end-suction)'], ['Sentido', 'Al centro del rodete']],
   },
   carcasa: {
-    title: 'Carcasa voluta',
+    title: 'Carcasa voluta — Bomba ACT-014',
     desc: 'Envuelve al rodete con una cámara en forma de espiral (voluta): a medida que el líquido avanza, el área crece y la velocidad se convierte en presión.',
     specs: [['Material', 'Fundición de hierro'], ['Tipo', 'Voluta simple'], ['Presión máx.', '10 bar'], ['Patas', 'Integrales a bancada']],
   },
@@ -496,9 +510,9 @@ const PART_INFO = {
     specs: [['Tipo', 'Simple, cartucho'], ['Caras', 'Carbón / cerámica'], ['Flush', 'Línea de lavado'], ['Fuga típica', '≈ gotas/min']],
   },
   rodamiento: {
-    title: 'Rodamiento del eje',
-    desc: 'Rodamiento rígido de bolas de una hilera que soporta el eje entre la bomba y el acople, absorbiendo cargas radiales y axiales; el alojamiento tiene visor y copilla de aceite. En esta demo tiene asignada la falla simulada activa (resaltado rojo intermitente).',
-    fault: 'FALLA SIMULADA ACTIVA — desgaste de la pista interior con pérdida de lubricación (escenario ficticio de capacitación). Síntomas simulados: vibración ≈ 7,6 mm/s y temperatura del alojamiento ≈ 80 °C. No es un diagnóstico de un equipo real; la intervención corresponde a personal autorizado.',
+    title: 'Rodamiento del eje — Bomba ACT-014',
+    desc: 'Rodamiento rígido de bolas de una hilera de la bomba ACT-014 que soporta el eje entre la bomba y el acople, absorbiendo cargas radiales y axiales; el alojamiento tiene visor y copilla de aceite. En esta demo tiene asignada la falla simulada activa (resaltado rojo intermitente).',
+    fault: 'FALLA SIMULADA ACTIVA en la bomba ACT-014 — desgaste de la pista interior con pérdida de lubricación (escenario ficticio de capacitación). Síntomas simulados: vibración ≈ 7,6 mm/s y temperatura del alojamiento ≈ 80 °C. No es un diagnóstico de un equipo real; la intervención corresponde a personal autorizado.',
     specs: [
       ['Referencia', 'SKF 6206-2RS1 (6206-2RS)'],
       ['Medidas d × D × B', '30 × 62 × 16 mm'],
@@ -559,13 +573,49 @@ const PART_INFO = {
     specs: [['Material', 'Acero / policarbonato'], ['Norma', 'ISO 14120'], ['Color', 'Amarillo seguridad'], ['Retirada', 'Solo con equipo parado']],
   },
   motor: {
-    title: 'Motor eléctrico',
-    desc: 'Motor trifásico de inducción con carcasa aleteada. Su ventilador trasero y las aletas disipan el calor de las pérdidas eléctricas.',
-    specs: [['Potencia', '18,5 kW'], ['Velocidad', '2950 rpm (2 polos)'], ['Alimentación', '400 V · 50 Hz'], ['Protección', 'IP55']],
+    title: 'Motor eléctrico ACT-012',
+    desc: 'Motor trifásico de inducción con carcasa aleteada que acciona la bomba ACT-014 a través del acople elástico. Su ventilador trasero y las aletas disipan el calor de las pérdidas eléctricas. Los datos de placa son supuestos declarados de esta demo (sin ficha de fabricante del código ACT-012).',
+    fault: 'Sin falla simulada asignada al motor ACT-012 en este escenario. La falla activa está en el rodamiento de la bomba ACT-014.',
+    specs: [
+      ['Código / activo', 'ACT-012'],
+      ['Tipo', 'Trifásico TEFC (simulado)'],
+      ['Potencia', '18,5 kW · 25 HP (simulado)'],
+      ['Velocidad', '≈ 3.500 rpm · 2 polos (simulado)'],
+      ['Alimentación', '400 V · 60 Hz (simulado)'],
+      ['Protección', 'IP55 (simulado)'],
+      ['Acciona a', 'Bomba ACT-014 vía acople'],
+    ],
+    docs: [
+      { titulo: 'Ficha técnica de motores WEG W21 (referencia comparable)', tipo: 'Comercial · exhibirequipos.com', url: 'https://exhibirequipos.com/wp-content/uploads/2022/08/Ficha-tecnica-Motores-WEG-W21.pdf' },
+      { titulo: 'Motor WEG W21 25 HP 3600 rpm — publicación comercial', tipo: 'Comercial · transformotor.com.co', url: 'https://www.transformotor.com.co/product-page/motor-el%C3%A9ctrico-weg-25-hp-3600-rpm-trif%C3%A1sico' },
+      { titulo: 'Manual interno del activo ACT-012', tipo: 'SIMULADO · documento ficticio, sin archivo en esta demo', url: null },
+    ],
+    commerce: [
+      {
+        nombre: 'Transformotor (Bogotá)',
+        ref: 'Referencia comparable de mercado — WEG W21 PG025363AQA, 25 HP, 3600 rpm, IE3 (no es el activo ACT-012)',
+        precio: '$8.553.582 COP',
+        precioNota: 'Precio publicado en la página del producto (consulta web, 12 dic 2026); precio sujeto a cambios.',
+        disponibilidad: 'La publicación indica consultar disponibilidad antes de comprar.',
+        url: 'https://www.transformotor.com.co/product-page/motor-el%C3%A9ctrico-weg-25-hp-3600-rpm-trif%C3%A1sico',
+      },
+      {
+        nombre: 'Exhibir Equipos (Bogotá)',
+        ref: 'Referencia comparable de mercado — WEG W21 PG025363AQA, 25 HP, 3600 rpm, IP55 (no es el activo ACT-012)',
+        precio: '$8.910.700 COP',
+        precioNota: 'Precio publicado con IVA incluido en la página del producto (consulta web, 12 dic 2026).',
+        disponibilidad: 'La publicación muestra «In Stock» al momento de la consulta; confirmar antes de comprar.',
+        url: 'https://exhibirequipos.com/producto/motor-trifasico-25hp-3600rpm-weg-w21-carcasa-aluminio',
+      },
+    ],
+    history: [
+      { fecha: '2026-11-24', evento: 'Inspección documental (simulada)', detalle: 'Se verificó en el expediente el registro del activo ACT-012 como accionamiento de la bomba ACT-014.' },
+      { fecha: '2026-08-15', evento: 'Revisión de terminales (simulada)', detalle: 'Apriete y estado de la caja de terminales registrados documentalmente, sin novedad simulada.' },
+    ],
   },
   ventilador: {
-    title: 'Ventilador y cubierta',
-    desc: 'El ventilador, solidario al eje, impulsa aire a través de las aletas del motor. La cubierta con rejilla protege y ordena el flujo de aire.',
+    title: 'Ventilador y cubierta — Motor ACT-012',
+    desc: 'El ventilador, solidario al eje del motor ACT-012, impulsa aire a través de las aletas del motor. La cubierta con rejilla protege y ordena el flujo de aire.',
     specs: [['Tipo', 'Axial, 7 álabes'], ['Cubierta', 'Acero con rejilla'], ['Flujo', 'Externo forzado'], ['Ruido típico', '72 dB(A)']],
   },
   terminal: {
@@ -587,6 +637,19 @@ const PART_OBJECTS = {
   ventilador: [fanRot, fanCoverGroup], terminal: [terminalGroup], base: [baseGroup],
 };
 
+// ---------- Activos del conjunto (códigos de la demo) ----------
+const ASSET_BY_PART = {
+  succion: 'ACT-014', carcasa: 'ACT-014', descarga: 'ACT-014', rodete: 'ACT-014',
+  sello: 'ACT-014', rodamiento: 'ACT-014',
+  motor: 'ACT-012', ventilador: 'ACT-012', terminal: 'ACT-012',
+  eje: 'SET', acople: 'SET', guardia: 'SET', base: 'SET',
+};
+const ASSET_LABEL = {
+  'ACT-014': 'ACT-014 · Bomba',
+  'ACT-012': 'ACT-012 · Motor',
+  'SET': 'Conjunto ACT-014 + ACT-012',
+};
+
 // ---------- Falla simulada: resaltado rojo intermitente en el rodamiento ----------
 // Se clona el material de cada malla del alojamiento para no afectar materiales
 // compartidos con otras piezas. El pulso se aplica en cada frame (ver animate).
@@ -602,12 +665,12 @@ bearingGroup.traverse((m) => {
 // ---------- Etiquetas ----------
 const LABELS = [
   { id: 'succion', text: 'Succión', obj: suctionGroup, off: new THREE.Vector3(-4.45, CY + 0.55, 0) },
-  { id: 'carcasa', text: 'Carcasa voluta', obj: casingGroup, off: new THREE.Vector3(-1.9, CY + 1.2, 0.2) },
+  { id: 'carcasa', text: 'Bomba ACT-014', obj: casingGroup, off: new THREE.Vector3(-1.9, CY + 1.2, 0.2) },
   { id: 'descarga', text: 'Descarga', obj: dischargeGroup, off: new THREE.Vector3(-1.45, 4.6, 0) },
   { id: 'rodete', text: 'Rodete', obj: impellerAssembly, off: new THREE.Vector3(-1.9, 0.95, 0.35) },
   { id: 'rodamiento', text: 'Rodamiento · FALLA', obj: bearingGroup, off: new THREE.Vector3(-0.32, CY + 0.85, 0.2) },
   { id: 'acople', text: 'Acople', obj: couplingAssembly, off: new THREE.Vector3(0.83, 0.62, 0.3) },
-  { id: 'motor', text: 'Motor', obj: motorGroup, off: new THREE.Vector3(2.55, CY + 0.4, 1.02) },
+  { id: 'motor', text: 'Motor ACT-012', obj: motorGroup, off: new THREE.Vector3(2.55, CY + 0.4, 1.02) },
   { id: 'terminal', text: 'Caja de terminales', obj: terminalGroup, off: new THREE.Vector3(2.45, CY + 1.62, 0) },
   { id: 'ventilador', text: 'Ventilador', obj: fanCoverGroup, off: new THREE.Vector3(4.3, CY + 0.95, 0) },
   { id: 'base', text: 'Bancada', obj: baseGroup, off: new THREE.Vector3(3.9, 0.35, 1.15) },
@@ -643,11 +706,11 @@ function updateLabels(show) {
 
 /* ================= ESTADO Y SIMULACIÓN ================= */
 const NOMINAL = {
-  rpm: 2950, flow: 125, head: 45, power: 18.5,
+  rpm: 3500, flow: 125, head: 45, power: 18.5,
 };
 const state = {
-  on: true,              // la bomba demo marcha fija a velocidad nominal
-  rpmTargetManual: 2950,
+  on: true,              // conjunto ACT-014 + ACT-012 en marcha (control en la barra inferior)
+  rpmTargetManual: 3500,
   rpmActual: 0,
   explode: 0,
   explodeTarget: 0,
@@ -719,6 +782,13 @@ function focusPart(id) {
   flyTo([pos.x, pos.y, pos.z], [center.x, center.y, center.z]);
 }
 
+function syncAssetChips(key) {
+  const active = key === 'ACT-014' ? 'pump' : key === 'ACT-012' ? 'motor' : 'all';
+  document.querySelectorAll('[data-asset]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.asset === active));
+  });
+}
+
 function selectPart(id, opts = {}) {
   selectedId = id || null;
   partSelect.value = selectedId || '';
@@ -733,23 +803,29 @@ function selectPart(id, opts = {}) {
   const commerceEl = document.getElementById('partCommerce');
   const historyEl = document.getElementById('partHistory');
   const reportPieza = document.getElementById('reportPieza');
+  const assetEl = document.getElementById('partAsset');
 
   if (!selectedId) {
-    title.textContent = 'Bomba completa';
+    title.textContent = 'Conjunto completo';
+    if (assetEl) assetEl.textContent = 'Activo: ' + ASSET_LABEL.SET;
+    syncAssetChips('all');
     desc.textContent = 'Haz clic en cualquier pieza del modelo 3D para enfocarla y ver su ficha técnica, documentación y antecedentes.';
     specs.innerHTML = '';
     faultEl.textContent = 'Selecciona una pieza del modelo 3D.';
     faultEl.classList.remove('is-fault');
     statusEl.textContent = 'Sin selección';
     statusEl.className = 'status-badge st-ok';
-    docsEl.innerHTML = '';
-    commerceEl.innerHTML = '';
-    historyEl.innerHTML = '';
+    docsEl.innerHTML = '<li class="muted-li">Selecciona una pieza para ver su documentación.</li>';
+    commerceEl.innerHTML = '<p class="hint">Selecciona una pieza para ver precio, proveedores y disponibilidad verificados.</p>';
+    historyEl.innerHTML = '<li class="muted-li">Selecciona una pieza para ver su historial de mantenimiento simulado.</li>';
     return;
   }
 
   const info = PART_INFO[selectedId];
   const isFault = selectedId === FAULT_PART;
+  const assetKey = ASSET_BY_PART[selectedId] || 'SET';
+  if (assetEl) assetEl.textContent = 'Activo: ' + ASSET_LABEL[assetKey];
+  syncAssetChips(assetKey);
   title.textContent = info.title;
   desc.textContent = info.desc;
   statusEl.textContent = isFault ? 'FALLA SIMULADA ACTIVA' : 'Sin falla simulada';
@@ -773,8 +849,8 @@ function selectPart(id, opts = {}) {
         <div class="supplier-meta"><b>Disponibilidad:</b> ${esc(c.disponibilidad)}</div>
         <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Ver fuente verificable ↗</a>
       </div>`).join('')
-      + '<p class="hint">Consulta web: 11 dic 2026. Precios públicos en COP, sujetos a cambio; confirmar precio, marca y stock con el proveedor antes de comprar.</p>'
-    : '<p class="hint">Sin información comercial verificada cargada para esta pieza. En esta demo, los precios respaldados con fuente pública son los del rodamiento 6206 (ver la pieza «Rodamiento del eje»).</p>';
+      + '<p class="hint">Consulta web: 12 dic 2026. Precios públicos en COP, sujetos a cambio; confirmar precio, marca y stock con el proveedor antes de comprar.</p>'
+    : '<p class="hint">Sin información comercial verificada cargada para esta pieza. En esta demo, los precios respaldados con fuente pública son los del rodamiento 6206 de la bomba ACT-014 y los motores comparables WEG 25 HP del motor ACT-012 (ver esas piezas).</p>';
 
   historyEl.innerHTML = (info.history && info.history.length)
     ? info.history.map((h) => `<li><span class="h-date">${esc(h.fecha)}</span><strong>${esc(h.evento)}</strong> — ${esc(h.detalle)}</li>`).join('')
@@ -855,6 +931,36 @@ document.querySelectorAll('[data-view]').forEach((b) => {
 const $ = (id) => document.getElementById(id);
 $('togglePanels').addEventListener('click', () => document.body.classList.toggle('panels-hidden'));
 
+// Selector de activo: conjunto completo / bomba ACT-014 / motor ACT-012
+document.querySelectorAll('[data-asset]').forEach((b) => {
+  b.addEventListener('click', () => {
+    if (b.dataset.asset === 'pump') selectPart('carcasa', { focus: true });
+    else if (b.dataset.asset === 'motor') selectPart('motor', { focus: true });
+    else { selectPart(null); flyTo(VIEWS.general[0], VIEWS.general[1]); }
+  });
+});
+
+// Marcha/parada y velocidad del conjunto (controles compactos en la barra inferior)
+function syncPowerButton() {
+  const btn = $('btnPower');
+  btn.setAttribute('aria-pressed', String(state.on));
+  btn.textContent = state.on ? '⏻ En marcha' : '⏻ Apagado';
+}
+$('btnPower').addEventListener('click', () => {
+  state.on = !state.on;
+  if (state.on && state.rpmTargetManual === 0) {
+    state.rpmTargetManual = 3500;
+    $('rpmRange').value = 3500;
+    $('rpmValue').textContent = '3500 rpm';
+  }
+  syncPowerButton();
+});
+$('rpmRange').addEventListener('input', (e) => {
+  state.rpmTargetManual = Number(e.target.value);
+  $('rpmValue').textContent = `${state.rpmTargetManual} rpm`;
+  if (state.rpmTargetManual > 0 && !state.on) { state.on = true; syncPowerButton(); }
+});
+
 $('btnExplode').addEventListener('click', (e) => {
   state.explodeTarget = state.explodeTarget ? 0 : 1;
   e.currentTarget.setAttribute('aria-pressed', String(state.explodeTarget === 1));
@@ -891,7 +997,7 @@ function seedReports() {
     {
       folio: 'F-2026-0001', fecha: '2026-12-10T08:30:00', pieza: 'rodamiento',
       tipo: 'Vibración anómala', prioridad: 'Alta', autor: 'Rol técnico (simulado)',
-      descripcion: 'Escenario simulado de capacitación: vibración y temperatura elevadas en el alojamiento del rodamiento, resaltado en rojo intermitente en el modelo 3D.',
+      descripcion: 'Escenario simulado de capacitación (bomba ACT-014): vibración y temperatura elevadas en el alojamiento del rodamiento, resaltado en rojo intermitente en el modelo 3D.',
       estado: 'En revisión', origen: 'Simulado (demo)',
       evidencias: [{ nombre: 'informe-vibracion-sim.pdf', tipo: 'application/pdf', tamano: 482000, dataUrl: null }],
       historial: [
@@ -902,7 +1008,7 @@ function seedReports() {
     {
       folio: 'F-2026-0002', fecha: '2026-10-03T14:20:00', pieza: 'sello',
       tipo: 'Fuga', prioridad: 'Media', autor: 'Rol técnico (simulado)',
-      descripcion: 'Ejemplo simulado y ya cerrado: goteo intermitente en el sello mecánico registrado y cerrado documentalmente.',
+      descripcion: 'Ejemplo simulado y ya cerrado (bomba ACT-014): goteo intermitente en el sello mecánico registrado y cerrado documentalmente.',
       estado: 'Cerrado', origen: 'Simulado (demo)',
       evidencias: [],
       historial: [
@@ -962,8 +1068,13 @@ function updateReportsBadge() {
   $('reportsBadge').textContent = String(open);
 }
 function populateReportPiezas() {
-  $('reportPieza').innerHTML = Object.entries(PART_INFO)
-    .map(([id, info]) => `<option value="${esc(id)}">${esc(info.title)}</option>`).join('');
+  const groups = [['ACT-014', ASSET_LABEL['ACT-014']], ['ACT-012', ASSET_LABEL['ACT-012']], ['SET', ASSET_LABEL.SET]];
+  $('reportPieza').innerHTML = groups.map(([key, label]) => {
+    const opts = Object.entries(PART_INFO)
+      .filter(([id]) => ASSET_BY_PART[id] === key)
+      .map(([id, info]) => `<option value="${esc(id)}">${esc(info.title)}</option>`).join('');
+    return opts ? `<optgroup label="${esc(label)}">${opts}</optgroup>` : '';
+  }).join('');
 }
 
 function closeModal(id) { $(id).hidden = true; }
@@ -1167,7 +1278,7 @@ function updateCondition(dt) {
   state.vib = 0.4 + 1.7 * r * r + fault * 5.4 + flicker + (state.rpmActual > 50 ? Math.random() * 0.15 : 0);
   if (state.rpmActual < 60) state.vib *= state.rpmActual / 60;
   const tempTargetM = 24 + 58 * Math.min(1.25, Math.pow(r, 3));
-  const tempTargetB = 24 + 26 * r * r + fault * 30;
+  const tempTargetB = 24 + 26 * r * r + fault * 30 * Math.min(1, r * 2);
   state.tempMotor += (tempTargetM - state.tempMotor) * Math.min(1, dt * 0.06);
   state.tempBearing += (tempTargetB - state.tempBearing) * Math.min(1, dt * 0.08);
 
@@ -1176,6 +1287,15 @@ function updateCondition(dt) {
   $('barVib').style.width = `${Math.min(100, (state.vib / 12) * 100)}%`;
   $('valTempB').textContent = `${fmt(state.tempBearing, 0)} °C`;
   $('barTempB').style.width = `${Math.min(100, ((state.tempBearing - 20) / 80) * 100)}%`;
+
+  const pill = $('statusPill');
+  if (state.rpmActual < 50) {
+    pill.className = 'status-pill stopped';
+    pill.innerHTML = '<span class="dot"></span>DETENIDO · FALLA EN ACT-014';
+  } else {
+    pill.className = 'status-pill fault-pill';
+    pill.innerHTML = '<span class="dot"></span>FALLA SIMULADA · RODAMIENTO ACT-014';
+  }
 }
 
 /* ================= BUCLE PRINCIPAL ================= */
@@ -1228,7 +1348,7 @@ function animate() {
     const mt = m.material;
     if (mt && mt.emissive) {
       mt.emissive.setHex(0xff2a00);
-      mt.emissiveIntensity = 0.12 + pulse * 1.5;
+      mt.emissiveIntensity = (0.12 + pulse * 1.5) * (0.35 + 0.65 * Math.min(1, r));
     }
   }
 

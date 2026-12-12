@@ -9,11 +9,11 @@ enlazadas.
 
 | Dato | Dónde aparece |
 |---|---|
-| Falla del rodamiento (desgaste de pista interior con pérdida de lubricación) | Resaltado rojo intermitente en el modelo, tarjeta de alerta y ficha de la pieza |
+| Códigos de activo **ACT-014** (bomba) y **ACT-012** (motor) y sus especificaciones de placa | Etiquetas de activo en el modelo, la ficha y los reportes; son supuestos declarados de la demo, sin ficha de fabricante asociada a esos códigos |
+| Falla del rodamiento de la bomba ACT-014 (desgaste de pista interior con pérdida de lubricación) | Resaltado rojo intermitente en el modelo, tarjeta de alerta y ficha de la pieza |
 | Síntomas: vibración ≈ 7,6 mm/s y temperatura del alojamiento ≈ 80 °C | Indicadores de la tarjeta de alerta (prefijo/sufijo «sim.») |
 | Historial de mantenimiento de la ficha | Sección «Historial de mantenimiento · SIMULADO» |
 | Reportes semilla `F-2026-0001` y `F-2026-0002` | Listado de reportes, marcados «Simulado (demo)» |
-| Equipo «Bomba BS-2950» y sus especificaciones generales de operación | Contexto de capacitación del modelo 3D |
 
 La falla es un escenario de capacitación: **no es un diagnóstico de un equipo
 real** y no prescribe intervenciones; cualquier trabajo real corresponde a
@@ -23,8 +23,9 @@ compras ni sistema corporativo.
 
 ## Información verificada (fuentes públicas)
 
-Consulta realizada el **11 de diciembre de 2026**. Todos los enlaces se
-comprobaron con respuesta HTTP 200 en esa fecha.
+Consulta realizada el **12 de diciembre de 2026**. Todos los enlaces se
+comprobaron con respuesta HTTP 200 en esa fecha (las fuentes del rodamiento
+se verificaron el 11 de diciembre de 2026).
 
 | Dato | Valor / detalle | Fuente |
 |---|---|---|
@@ -34,13 +35,18 @@ comprobaron con respuesta HTTP 200 en esa fecha.
 | SKF 6206-2RS1/GJN en Colombia | Precio **no publicado** ($0 en la publicación): cotizar. Universal de Partes, Bogotá | [universaldepartes.co](https://www.universaldepartes.co/product-page/skf-311) |
 | Cotización SKF en Colombia | Sin precio publicado; la empresa indica SKF como marca principal y despachos a nivel nacional. Industrial de Rodillos Ltda., Bogotá/Barranquilla | [industrialderodillos.com](https://www.industrialderodillos.com/) |
 | Distribuidores autorizados SKF en Colombia | Listado oficial del fabricante | [skf.com/co](https://www.skf.com/co/organisation/skf-en-colombia/distribuidores-autorizados-skf-en-colombia) |
+| Motor comparable WEG 25 HP 3600 rpm (no es el activo ACT-012) | **$8.553.582 COP** publicados · PG025363AQA · la página indica consultar disponibilidad. Transformotor, Bogotá | [transformotor.com.co](https://www.transformotor.com.co/product-page/motor-el%C3%A9ctrico-weg-25-hp-3600-rpm-trif%C3%A1sico) |
+| Motor comparable WEG 25 HP 3600 rpm (no es el activo ACT-012) | **$8.910.700 COP** IVA incluido · PG025363AQA · la publicación muestra «In Stock». Exhibir Equipos, Bogotá | [exhibirequipos.com](https://exhibirequipos.com/producto/motor-trifasico-25hp-3600rpm-weg-w21-carcasa-aluminio) |
+| Ficha técnica WEG W21 (referencia comparable) | PDF de la línea W21 (25 HP, 3600 rpm, IP55, IE3) | [exhibirequipos.com (PDF)](https://exhibirequipos.com/wp-content/uploads/2022/08/Ficha-tecnica-Motores-WEG-W21.pdf) |
 
 ## Limitaciones
 
 - Los precios públicos están sujetos a cambio: confirmar precio, marca y
   stock con el proveedor antes de comprar. No se convierten monedas ni se
   mezclan bases de precio (las cifras en COP provienen de publicaciones en COP).
-- La ficha de las demás piezas no incluye precios porque no se cargaron
-  referencias comerciales verificadas para ellas en esta demo.
+- Los precios de motores son **referencias comparables de mercado** (WEG
+  25 HP/3600 rpm), no equivalencia técnica ni precio del activo simulado
+  ACT-012. La ficha de las demás piezas no incluye precios porque no se
+  cargaron referencias comerciales verificadas para ellas en esta demo.
 - Las evidencias mayores de 1,5 MB se conservan solo como metadatos
   (nombre/tipo/tamaño) por el límite del almacenamiento del navegador.
