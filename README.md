@@ -10,6 +10,8 @@ estado persistida en el navegador.
 
 ![Three.js](https://img.shields.io/badge/Three.js-3D-38bdf8) ![Sin build](https://img.shields.io/badge/build-ninguno-22c55e) ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)
 
+**Demo en vivo:** https://farid15berrio10-a11y.github.io/model-3d/
+
 ## Ejecutar en local
 
 Necesitas un servidor local (los módulos ES no cargan bien desde `file://`):
