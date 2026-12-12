@@ -1,0 +1,10 @@
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencias y artefactos (el proyecto no los necesita hoy)
+node_modules/
+dist/
+*.log

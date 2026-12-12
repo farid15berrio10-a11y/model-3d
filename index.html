@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bomba BS-2950 — Sistema de gestión de fallas industriales</title>
+  <meta name="description" content="Sistema de gestión y reporte de fallas industriales con modelo 3D interactivo: falla simulada en rodamiento, ficha técnica, proveedores verificables y reportes con evidencias." />
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div id="scene-container" aria-label="Vista 3D de la bomba industrial"></div>
+  <div id="labels" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="title-block">
+      <span class="kicker">Sistema de gestión de fallas industriales · Demo IOI</span>
+      <h1>Bomba <span>BS-2950</span> · Gestión de fallas</h1>
+      <p>Modelo 3D del equipo · Clic en una pieza para enfocarla y ver su ficha</p>
+    </div>
+    <div class="top-actions">
+      <span id="statusPill" class="status-pill fault-pill"><span class="dot"></span>FALLA SIMULADA · RODAMIENTO</span>
+      <button id="btnOpenReports" class="btn btn-ghost" type="button">Reportes <span id="reportsBadge" class="badge-count">0</span></button>
+      <button id="btnOpenReportTop" class="btn btn-report" type="button">Reportar falla</button>
+      <button id="togglePanels" class="btn btn-ghost" type="button" title="Mostrar u ocultar la ficha">Ficha</button>
+    </div>
+  </header>
+
+  <!-- Ficha de la pieza + alerta de falla activa -->
+  <aside id="detailPanel" class="panel panel-right" aria-label="Ficha de la pieza seleccionada">
+    <div class="alert-card">
+      <div class="alert-head">
+        <span class="alert-icon" aria-hidden="true">⚠</span>
+        <div>
+          <strong>Falla simulada activa</strong>
+          <small>Rodamiento del eje · Escenario ficticio de capacitación</small>
+        </div>
+      </div>
+      <div class="field meter">
+        <span>Vibración del rodamiento (sim.) <strong id="valVib">0,0 mm/s</strong></span>
+        <span class="meter-track"><span id="barVib" class="meter-fill vib"></span></span>
+      </div>
+      <div class="field meter">
+        <span>Temp. del alojamiento (sim.) <strong id="valTempB">24 °C</strong></span>
+        <span class="meter-track"><span id="barTempB" class="meter-fill temp"></span></span>
+      </div>
+      <p class="hint">Síntomas simulados (vibración y temperatura elevadas). No es un diagnóstico de un equipo real; toda intervención corresponde a personal autorizado.</p>
+      <div class="alert-actions">
+        <button id="btnFocusBearing" class="btn btn-danger-sm" type="button">Enfocar rodamiento</button>
+        <button id="btnReportBearing" class="btn btn-ghost" type="button">Reportar esta falla</button>
+      </div>
+    </div>
+
+    <section>
+      <h2>Pieza seleccionada <span class="badge-sim">DEMO · DATOS SIMULADOS</span></h2>
+      <select id="partSelect" aria-label="Seleccionar pieza"></select>
+      <h3 id="partTitle">Bomba completa</h3>
+      <span id="partStatus" class="status-badge st-ok">Sin falla simulada</span>
+      <p id="partDesc">Haz clic en cualquier pieza del modelo 3D para enfocarla y ver su ficha técnica, documentación y antecedentes.</p>
+
+      <h4>Falla simulada</h4>
+      <p id="partFault" class="fault-text">Selecciona una pieza del modelo 3D.</p>
+
+      <h4>Ficha técnica</h4>
+      <dl id="partSpecs" class="specs"></dl>
+
+      <h4>Documentación</h4>
+      <ul id="partDocs" class="doc-list"></ul>
+
+      <h4>Precio y proveedores</h4>
+      <div id="partCommerce" class="commerce"></div>
+
+      <h4>Historial de mantenimiento <span class="badge-sim">SIMULADO</span></h4>
+      <ul id="partHistory" class="history-list"></ul>
+
+      <p class="hint data-note">
+        <strong>Separación de datos (IOI):</strong> la condición, el historial y los reportes de ejemplo son
+        <b>simulados</b>. Los precios, proveedores y la ficha del rodamiento SKF 6206-2RS1 provienen de fuentes
+        públicas verificables enlazadas en cada ficha; confirmar precio y stock antes de comprar.
+      </p>
+      <button id="btnFocusPart" class="btn btn-ghost wide" type="button">Enfocar pieza en el modelo</button>
+    </section>
+  </aside>
+
+  <!-- Barra de herramientas de vista -->
+  <footer id="toolbar" class="toolbar" aria-label="Herramientas de vista">
+    <button class="btn chip" type="button" data-view="general">General</button>
+    <button id="btnViewBearing" class="btn chip fault-chip" type="button" data-view="rodamiento">Rodamiento</button>
+    <button id="btnExplode" class="btn chip" type="button" aria-pressed="false">Explotada</button>
+    <span class="toolbar-sep" aria-hidden="true"></span>
+    <button id="btnXray" class="btn chip" type="button" aria-pressed="true">Rayos X</button>
+    <button id="btnLabels" class="btn chip" type="button" aria-pressed="true">Etiquetas</button>
+    <span class="toolbar-hint">Arrastrar: orbitar · Rueda: zoom · Clic en una pieza: enfocar</span>
+  </footer>
+
+  <!-- Reportar falla -->
+  <div id="reportModal" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+      <div class="modal-head">
+        <h3 id="reportModalTitle">Reportar falla</h3>
+        <button class="btn btn-ghost chip" type="button" data-close="reportModal" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="hint">El reporte y las evidencias se guardan solo en este navegador (almacenamiento local). No se envían a ningún servidor ni sistema corporativo. Las imágenes/PDF de hasta 1,5 MB se conservan como miniatura/apertura; los demás archivos quedan registrados solo con sus metadatos.</p>
+      <form id="reportForm">
+        <label class="field" for="reportPieza"><span>Pieza / componente *</span><select id="reportPieza" required></select></label>
+        <div class="form-row">
+          <label class="field" for="reportTipo"><span>Tipo de falla *</span>
+            <select id="reportTipo" required>
+              <option>Vibración anómala</option>
+              <option>Ruido anómalo</option>
+              <option>Temperatura elevada</option>
+              <option>Fuga</option>
+              <option>Desgaste / daño visible</option>
+              <option>Falla eléctrica</option>
+              <option>Otra</option>
+            </select>
+          </label>
+          <label class="field" for="reportPrioridad"><span>Prioridad *</span>
+            <select id="reportPrioridad" required>
+              <option>Baja</option>
+              <option>Media</option>
+              <option selected>Alta</option>
+              <option>Crítica</option>
+            </select>
+          </label>
+        </div>
+        <label class="field" for="reportAutor"><span>Reportado por (rol o nombre) *</span>
+          <input id="reportAutor" type="text" required placeholder="Ej.: Técnico de mantenimiento" />
+        </label>
+        <label class="field" for="reportDesc"><span>Descripción de la falla *</span>
+          <textarea id="reportDesc" rows="4" required minlength="10" placeholder="Describe síntomas observados, cuándo ocurren y cualquier antecedente relevante (mín. 10 caracteres)."></textarea>
+        </label>
+        <label class="field" for="reportFiles"><span>Adjuntar evidencias (imágenes, PDF, máx. 5 MB por archivo)</span>
+          <input id="reportFiles" type="file" multiple accept="image/*,.pdf,.txt,.log,.csv" />
+        </label>
+        <div id="evidenceList" class="evidence-list"></div>
+        <p id="evidenceMsg" class="hint msg" role="status"></p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-close="reportModal">Cancelar</button>
+          <button class="btn btn-report" type="submit">Guardar reporte</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Consultar reportes -->
+  <div id="reportsModal" class="modal-overlay" hidden>
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="reportsModalTitle">
+      <div class="modal-head">
+        <h3 id="reportsModalTitle">Consultar reportes de falla</h3>
+        <button class="btn btn-ghost chip" type="button" data-close="reportsModal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="reports-controls">
+        <input id="reportSearch" type="search" placeholder="Buscar por folio, pieza o descripción…" />
+        <select id="reportFilterEstado" aria-label="Filtrar por estado">
+          <option>Todos</option><option>Recibido</option><option>En revisión</option><option>En atención</option><option>Cerrado</option>
+        </select>
+      </div>
+      <div class="reports-layout">
+        <div id="reportsList" class="reports-list"></div>
+        <div id="reportDetail" class="report-detail"><p class="hint">Selecciona un reporte de la lista para ver su detalle, evidencias e historial de estados.</p></div>
+      </div>
+      <p class="hint">Gestión administrativa local: puedes avanzar el estado del reporte e incorporar notas al historial. Los reportes marcados «Simulado (demo)» son ejemplos ficticios.</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="loader-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="loadingText">Cargando modelo 3D…</p>
+      <p class="hint">Necesitas conexión a internet la primera vez (librería Three.js por CDN).</p>
+    </div>
+  </div>
+
+  <noscript><div class="loading-overlay"><div class="loader-card"><p>Activa JavaScript para ver el modelo 3D.</p></div></div></noscript>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script>
+    setTimeout(function () {
+      if (!window.__pumpReady) {
+        var el = document.getElementById('loadingText');
+        if (el) el.textContent = 'No se pudo cargar el modelo 3D. Revisa tu conexión a internet (Three.js viene de un CDN) y recarga la página.';
+      }
+    }, 12000);
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
